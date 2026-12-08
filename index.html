@@ -312,6 +312,7 @@
       var endAdShownFor = -1;
       var pendingVideo = -1;
       var countdownTimer = null;
+      var preAdSmartlinkShown = false;
 
       function loadPlayerAd() {
         var box = $("ad-player-box");
@@ -415,9 +416,11 @@
 
       function openAdScreen(i) {
         pendingVideo = i;
+        preAdSmartlinkShown = false;
         showScreen("ad");
         loadPreAd();
         var btn = $("btn-play");
+        btn.textContent = "▶ ভিডিও চালু করুন";
         var cd = $("ad-countdown");
         var left = 5;
         btn.disabled = true;
@@ -474,7 +477,17 @@
       }
 
       $("btn-play").addEventListener("click", function () {
-        if (pendingVideo >= 0) playVideo(pendingVideo);
+        if (pendingVideo < 0) return;
+        if (!preAdSmartlinkShown) {
+          // First tap opens the Smartlink ad; the video starts on the
+          // next tap after the viewer returns. Second Smartlink shows
+          // automatically when the video ends.
+          preAdSmartlinkShown = true;
+          openEndAd();
+          $("btn-play").textContent = "▶ এখন ভিডিও চালু করুন";
+          return;
+        }
+        playVideo(pendingVideo);
       });
       $("btn-ad-back").addEventListener("click", function () {
         if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
