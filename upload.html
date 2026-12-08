@@ -44,6 +44,7 @@
     <div class="bar" id="bar"><div id="bar-fill"></div></div>
     <button class="btn" id="btn" type="button">আপলোড করুন</button>
     <div class="msg" id="msg"></div>
+    <div id="share-box" style="display:none;margin-top:16px;background:#faf8ff;border:1px solid var(--line);border-radius:14px;padding:14px;word-break:break-all;line-height:1.7;"></div>
   </div>
   <script>
     var CLOUD_NAME = "xsqocp0w";
@@ -84,7 +85,25 @@
         var data = null;
         try { data = JSON.parse(xhr.responseText); } catch (e) {}
         if (xhr.status >= 200 && xhr.status < 300 && data && data.secure_url) {
-          setMsg("✅ আপলোড সম্পন্ন! ভিডিওটি অ্যাপে প্রকাশ হয়ে গেছে। আরেকটি আপলোড করতে পারেন।", "ok");
+          var vid = (data.public_id || "").split("/").pop();
+          var tgLink = "https://t.me/videoghorbd1bot?startapp=" + vid;
+          var webLink = "https://mdmajharulislam849.github.io/video-miniapp/?v=" + vid;
+          setMsg("✅ আপলোড সম্পন্ন! ভিডিও প্রকাশ হয়ে গেছে।", "ok");
+          var box = $("share-box");
+          box.style.display = "block";
+          box.innerHTML =
+            "<b>📣 এই ভিডিওর মার্কেটিং লিংক:</b><br><br>" +
+            "টেলিগ্রামের জন্য:<br><code>" + tgLink + "</code><br>" +
+            '<button class="btn" type="button" id="copy-tg" style="margin-top:8px;">টেলিগ্রাম লিংক কপি করুন</button><br><br>' +
+            "ফেসবুক/ওয়েবের জন্য:<br><code>" + webLink + "</code><br>" +
+            '<button class="btn" type="button" id="copy-web" style="margin-top:8px;">ওয়েব লিংক কপি করুন</button>';
+          function copyText(t, btn) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(t).then(function () { btn.textContent = "✅ কপি হয়েছে"; });
+            } else { window.prompt("লিংকটি কপি করুন:", t); }
+          }
+          $("copy-tg").addEventListener("click", function () { copyText(tgLink, this); });
+          $("copy-web").addEventListener("click", function () { copyText(webLink, this); });
           $("title").value = "";
           $("file").value = "";
           $("bar-fill").style.width = "0%";

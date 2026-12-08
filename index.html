@@ -452,6 +452,7 @@
       }
 
       function playVideo(i) {
+        currentVideo = i;
         var v = VIDEOS[i];
         var player = $("player");
         $("p-title").textContent = v.title;
@@ -490,6 +491,18 @@
       });
       $("btn-back").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
       $("btn-more").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
+      var currentVideo = -1;
+      $("btn-share").addEventListener("click", function () {
+        var v = VIDEOS[currentVideo];
+        if (!v || !v.id) return;
+        var link = "https://t.me/videoghorbd1bot?startapp=" + v.id;
+        function done() { $("btn-share").textContent = "✅ লিংক কপি হয়েছে"; setTimeout(function () { $("btn-share").textContent = "🔗 এই ভিডিওর লিংক কপি করুন"; }, 2000); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(link).then(done).catch(function () { window.prompt("লিংকটি কপি করুন:", link); });
+        } else {
+          window.prompt("লিংকটি কপি করুন:", link);
+        }
+      });
 
       var CLOUD_NAME = "xsqocp0w";
 
@@ -500,6 +513,7 @@
           var base = "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/";
           var path = "v" + r.version + "/" + r.public_id;
           return {
+            id: r.public_id.split("/").pop(),
             title: ctx.title || "ভিডিও",
             category: ctx.category || "সাধারণ",
             src: base + "f_auto,q_auto/" + path + ".mp4",
@@ -527,6 +541,16 @@
         });
         renderCats();
         renderList();
+        var wanted = "";
+        try {
+          var sp = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) || "";
+          wanted = sp || new URLSearchParams(location.search).get("v") || "";
+        } catch (e) {}
+        if (wanted) {
+          for (var k = 0; k < VIDEOS.length; k++) {
+            if (VIDEOS[k].id === wanted) { openAdScreen(k); break; }
+          }
+        }
       });
     </script>
     <!-- Social Bar -->
