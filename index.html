@@ -281,7 +281,8 @@
           <span class="ad-label">বিজ্ঞাপন</span>
           <div id="ad-player-box"></div>
         </div>
-        <button class="big-btn" id="btn-more" type="button">আরো ভিডিও দেখুন</button>
+        <button class="big-btn" id="btn-share" type="button" style="margin-top:14px;">🔗 এই ভিডিওর লিংক কপি করুন</button>
+        <button class="big-btn" id="btn-more" type="button" style="margin-top:10px;">আরো ভিডিও দেখুন</button>
       </section>
     </div>
 
@@ -492,7 +493,8 @@
       $("btn-back").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
       $("btn-more").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
       var currentVideo = -1;
-      $("btn-share").addEventListener("click", function () {
+      var shareBtn = $("btn-share");
+      if (shareBtn) shareBtn.addEventListener("click", function () {
         var v = VIDEOS[currentVideo];
         if (!v || !v.id) return;
         var link = "https://t.me/videoghorbd1bot?startapp=" + v.id;
