@@ -391,7 +391,8 @@
           card.appendChild(thumb); card.appendChild(meta);
           if (!v.duration) {
             var probe = document.createElement("video");
-            probe.preload = "metadata";
+            probe.preload = "auto";
+            probe.muted = true;
             probe.muted = true;
             probe.src = v.src;
             probe.onloadedmetadata = function () {
@@ -510,7 +511,12 @@
 
       function cloudinaryEntries(data) {
         var resources = (data && data.resources) || [];
-        return resources.map(function (r) {
+        // পরীক্ষামূলক ভিডিওগুলো দর্শকদের তালিকায় দেখানো হবে না (Cloudinary থেকে মোছা পর্যন্ত সাময়িক আড়াল)
+        var hiddenTestIds = { "test__hasi__porikkha-video": true, "test2__hasi__porikkha-video-2": true, "big-test-25mb": true, "big-test-real": true };
+        return resources.filter(function (r) {
+          var id = (r.public_id || "").split("/").pop();
+          return !hiddenTestIds[id];
+        }).map(function (r) {
           var ctx = (r.context && r.context.custom) || {};
           var base = "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/";
           var path = "v" + r.version + "/" + r.public_id;
@@ -519,7 +525,7 @@
             title: ctx.title || "ভিডিও",
             category: ctx.category || "সাধারণ",
             src: base + "f_auto,q_auto/" + path + ".mp4",
-            thumb: base + "so_0,w_640,h_360,c_fill/" + path + ".jpg",
+            thumb: base + "so_3,w_640,h_360,c_fill/" + path + ".jpg",
             duration: "",
             created_at: r.created_at || ""
           };
