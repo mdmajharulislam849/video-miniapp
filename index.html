@@ -274,9 +274,6 @@
         <button class="back-btn" id="btn-back" type="button">← সব ভিডিও</button>
         <div class="player-wrap">
           <video id="player" controls playsinline preload="metadata"></video>
-          <div id="yt-wrap" hidden style="position:relative;padding-top:56.25%;">
-            <iframe id="yt-player" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-          </div>
         </div>
         <h2 class="p-title" id="p-title"></h2>
         <p class="p-sub" id="p-sub"></p>
@@ -447,18 +444,6 @@
         $("p-sub").textContent = v.category;
         showScreen("player");
         loadPlayerAd();
-        if (v.type === "youtube" && v.youtube_id) {
-          player.hidden = true;
-          stopPlayer();
-          $("yt-wrap").hidden = false;
-          $("yt-player").src = "https://www.youtube-nocookie.com/embed/" + v.youtube_id + "?autoplay=1&rel=0";
-          // YouTube embeds do not report "ended" without the IFrame API;
-          // the end-ad opens when the viewer returns to the list instead.
-          return;
-        }
-        $("yt-wrap").hidden = true;
-        $("yt-player").src = "";
-        player.hidden = false;
         player.src = v.src;
         var p = player.play();
         if (p && p.catch) p.catch(function () {});
@@ -470,10 +455,6 @@
       function stopPlayer() {
         var player = $("player");
         try { player.pause(); player.removeAttribute("src"); player.load(); } catch (e) {}
-        var yt = $("yt-player");
-        if (yt) yt.src = "";
-        var yw = $("yt-wrap");
-        if (yw) yw.hidden = true;
       }
 
       $("btn-play").addEventListener("click", function () {

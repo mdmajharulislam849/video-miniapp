@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ভিডিও আপলোড — ভিডিও ঘর</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root { --bg:#f4f2fb; --surface:#fff; --text:#171321; --hint:#6f6a80; --violet:#7c3aed; --purple:#5b21b6; --line:#e7e2f5; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif; background: var(--bg); color: var(--text); padding: 18px 14px 40px; }
+    .card { max-width: 560px; margin: 0 auto; background: var(--surface); border:1px solid var(--line); border-radius:22px; padding:22px 18px; box-shadow:0 14px 34px rgba(23,19,33,0.08); }
+    h1 { margin:0 0 4px; font-size:1.35rem; }
+    p { color: var(--hint); line-height:1.6; margin:0 0 14px; }
+    label { display:block; font-weight:700; margin:14px 0 6px; }
+    input[type="text"], select { width:100%; padding:12px; border:1px solid var(--line); border-radius:12px; font-size:1rem; font-family:inherit; background:#fff; }
+    input[type="file"] { width:100%; padding:12px; border:1px dashed var(--violet); border-radius:12px; background:#faf8ff; }
+    .btn { width:100%; margin-top:18px; padding:14px; border:0; border-radius:14px; font-size:1.05rem; font-weight:700; color:#fff; background:linear-gradient(135deg,var(--violet),var(--purple)); cursor:pointer; font-family:inherit; }
+    .btn[disabled] { opacity:.55; }
+    .bar { height:10px; background:var(--line); border-radius:999px; overflow:hidden; margin-top:14px; display:none; }
+    .bar > div { height:100%; width:0%; background:linear-gradient(90deg,var(--violet),var(--purple)); transition:width .2s; }
+    .msg { margin-top:12px; line-height:1.6; }
+    .ok { color:#15803d; } .err { color:#b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎬 ভিডিও আপলোড</h1>
+    <p>ভিডিওর নাম ও ক্যাটাগরি দিয়ে ফাইল বেছে নিন। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
+    <label for="title">ভিডিওর নাম</label>
+    <input type="text" id="title" placeholder="যেমন: মজার বিড়ালের ভিডিও" />
+    <label for="category">ক্যাটাগরি</label>
+    <select id="category">
+      <option>সাধারণ</option>
+      <option>হাসি</option>
+      <option>শিক্ষা</option>
+      <option>খেলা</option>
+      <option>গান</option>
+      <option>প্রকৃতি</option>
+      <option>অন্যান্য</option>
+    </select>
+    <label for="file">ভিডিও ফাইল</label>
+    <input type="file" id="file" accept="video/*" />
+    <div class="bar" id="bar"><div id="bar-fill"></div></div>
+    <button class="btn" id="btn" type="button">আপলোড করুন</button>
+    <div class="msg" id="msg"></div>
+  </div>
+  <script>
+    var CLOUD_NAME = "xsqocp0w";
+    var UPLOAD_PRESET = "videoghor";
+    var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    if (tg) { tg.ready(); tg.expand(); }
+    function $(id) { return document.getElementById(id); }
+    function setMsg(text, cls) { var m = $("msg"); m.textContent = text; m.className = "msg " + (cls || ""); }
+
+    $("btn").addEventListener("click", function () {
+      var title = $("title").value.trim();
+      var category = $("category").value;
+      var file = $("file").files[0];
+      if (!title) { setMsg("ভিডিওর নাম দিন।", "err"); return; }
+      if (!file) { setMsg("ভিডিও ফাইল বেছে নিন।", "err"); return; }
+      if (file.size > 100 * 1024 * 1024) { setMsg("ভিডিওটি ১০০MB-এর বেশি। ছোট করে আবার চেষ্টা করুন।", "err"); return; }
+
+      $("btn").disabled = true;
+      $("bar").style.display = "block";
+      setMsg("আপলোড হচ্ছে… অপেক্ষা করুন।");
+
+      var form = new FormData();
+      form.append("file", file);
+      form.append("upload_preset", UPLOAD_PRESET);
+      form.append("folder", "videos");
+
+      var xhr = new XMLHttpRequest();
+      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload");
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable) $("bar-fill").style.width = Math.round(e.loaded * 100 / e.total) + "%";
+      };
+      xhr.onload = function () {
+        $("btn").disabled = false;
+        var data = null;
+        try { data = JSON.parse(xhr.responseText); } catch (e) {}
+        if (xhr.status >= 200 && xhr.status < 300 && data && data.secure_url) {
+          setMsg("✅ আপলোড সম্পন্ন! ভিডিও প্রকাশ হচ্ছে…", "ok");
+          var payload = {
+            type: "cloudinary_video",
+            title: title,
+            category: category,
+            src: data.secure_url,
+            public_id: data.public_id || "",
+            duration: data.duration || 0
+          };
+          if (tg && tg.sendData) {
+            tg.sendData(JSON.stringify(payload));
+          } else {
+            setMsg("✅ আপলোড সম্পন্ন! প্রকাশের জন্য বট থেকে এই পেজটি খুলুন।", "ok");
+          }
+        } else {
+          setMsg("❌ আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।", "err");
+        }
+      };
+      xhr.onerror = function () {
+        $("btn").disabled = false;
+        setMsg("❌ নেটওয়ার্ক সমস্যা। আবার চেষ্টা করুন।", "err");
+      };
+      xhr.send(form);
+    });
+  </script>
+</body>
+</html>
