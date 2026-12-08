@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ভিডিও ঘর</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: var(--tg-theme-bg-color, #f4f0ff);
+        --surface: var(--tg-theme-secondary-bg-color, #ffffff);
+        --text: var(--tg-theme-text-color, #241243);
+        --hint: var(--tg-theme-hint-color, #6f6390);
+        --link: var(--tg-theme-link-color, #6d28d9);
+        --purple: #5b21b6;
+        --violet: #7c3aed;
+        --gold: #f59e0b;
+        --gold-soft: #fbbf24;
+        --orange: #f97316;
+        --orange-dark: #ea580c;
+        --line: rgba(91, 33, 182, 0.16);
+        --ad-bg: rgba(249, 115, 22, 0.06);
+        --card-shadow: 0 10px 30px rgba(59, 10, 109, 0.10), 0 2px 8px rgba(59, 10, 109, 0.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: var(--tg-theme-bg-color, #170b2e);
+          --surface: var(--tg-theme-secondary-bg-color, #241243);
+          --text: var(--tg-theme-text-color, #f5f0ff);
+          --hint: var(--tg-theme-hint-color, #b8a9d9);
+          --line: rgba(196, 181, 253, 0.22);
+          --ad-bg: rgba(249, 115, 22, 0.10);
+          --card-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.25);
+        }
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+        background:
+          radial-gradient(120% 60% at 50% -10%, rgba(124, 58, 237, 0.16), transparent 60%),
+          radial-gradient(90% 50% at 90% 110%, rgba(245, 158, 11, 0.10), transparent 55%),
+          var(--bg);
+        background-attachment: fixed;
+        color: var(--text);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; min-height: 3rem; cursor: pointer; }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 14px 16px 36px; }
+
+      .ad-slot {
+        margin: 0 auto 14px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--ad-bg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        text-align: center;
+        padding: 6px 10px;
+        overflow: hidden;
+      }
+      .ad-slot .ad-label { font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hint); line-height: 1.2; }
+      #ad-top { width: min(336px, 100%); min-height: 50px; }
+      #ad-player { width: min(316px, 100%); min-height: 250px; margin-top: 14px; }
+
+      .screen { display: none; }
+      .screen.active { display: block; animation: screenIn 0.35s ease both; }
+      @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) { .screen.active { animation: none; } }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(150deg, #8b5cf6 0%, #6d28d9 45%, #3b0a6d 100%);
+        color: #fff;
+        border-radius: 26px;
+        padding: 30px 24px 24px;
+        text-align: center;
+        box-shadow: 0 20px 45px rgba(59, 10, 109, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background:
+          radial-gradient(60% 45% at 50% 0%, rgba(251, 191, 36, 0.28), transparent 70%),
+          radial-gradient(40% 30% at 85% 90%, rgba(249, 115, 22, 0.25), transparent 70%);
+        pointer-events: none;
+      }
+      .hero .play-badge {
+        position: relative;
+        width: 74px; height: 74px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #fb923c, var(--orange-dark));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem;
+        box-shadow: 0 14px 30px rgba(249,115,22,0.45), inset 0 2px 0 rgba(255,255,255,0.35);
+        animation: floaty 3s ease-in-out infinite;
+      }
+      @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @media (prefers-reduced-motion: reduce) { .hero .play-badge { animation: none; } }
+      .hero h1 { position: relative; margin: 14px 0 6px; font-size: 2.1rem; line-height: 1.25; font-weight: 700; text-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+      .hero p { position: relative; margin: 0; color: #e9d5ff; font-size: 1.02rem; }
+      .hero-stats { position: relative; display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+      .hero-stats span {
+        background: rgba(255,255,255,0.14);
+        border: 1px solid rgba(255,255,255,0.28);
+        border-radius: 999px;
+        padding: 5px 14px;
+        font-size: 0.9rem; font-weight: 600;
+      }
+      .hero-stats b { color: var(--gold-soft); }
+
+      .cats { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+      .cat-chip {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--link);
+        border-radius: 999px;
+        padding: 7px 16px;
+        font-size: 0.94rem; font-weight: 600;
+        min-height: 2.4rem;
+        box-shadow: 0 3px 10px rgba(59,10,109,0.07);
+      }
+      .cat-chip.active { background: linear-gradient(135deg, var(--violet), var(--purple)); color: #fff; border-color: transparent; }
+
+      .video-list { display: grid; gap: 14px; margin-top: 14px; }
+      .video-card {
+        display: flex; gap: 14px; align-items: center;
+        width: 100%; text-align: left;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 12px;
+        box-shadow: var(--card-shadow);
+        color: var(--text);
+        transition: transform 0.12s ease;
+      }
+      .video-card:active { transform: scale(0.985); }
+      .thumb {
+        flex: 0 0 auto;
+        width: 104px; height: 68px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--violet), var(--purple));
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .thumb .dur {
+        position: absolute; right: 6px; bottom: 6px;
+        background: rgba(0,0,0,0.65); color: #fff;
+        font-size: 0.72rem; font-weight: 600;
+        border-radius: 6px; padding: 1px 6px;
+      }
+      .v-meta { min-width: 0; }
+      .v-title { font-size: 1.05rem; font-weight: 700; line-height: 1.4; margin: 0 0 4px; }
+      .v-sub { font-size: 0.88rem; color: var(--hint); margin: 0; }
+      .empty {
+        text-align: center; color: var(--hint);
+        background: var(--surface); border: 1px dashed var(--line);
+        border-radius: 18px; padding: 34px 20px; margin-top: 16px;
+        line-height: 1.6;
+      }
+
+      .ad-screen-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 22px 18px;
+        text-align: center;
+        box-shadow: var(--card-shadow);
+      }
+      .ad-screen-card h2 { margin: 0 0 4px; font-size: 1.25rem; }
+      .ad-screen-card p { margin: 0; color: var(--hint); line-height: 1.6; }
+      .countdown {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 52px; height: 52px; border-radius: 50%;
+        background: linear-gradient(135deg, var(--violet), var(--purple));
+        color: #fff; font-size: 1.3rem; font-weight: 700;
+        margin: 14px auto 4px;
+        box-shadow: 0 10px 22px rgba(91,33,182,0.35);
+      }
+      .play-btn[disabled] { opacity: 0.55; filter: grayscale(0.3); }
+      .player-wrap {
+        background: #000;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+      }
+      video { display: block; width: 100%; max-height: 70vh; background: #000; }
+      .p-title { font-size: 1.3rem; font-weight: 700; line-height: 1.45; margin: 16px 0 4px; }
+      .p-sub { color: var(--hint); margin: 0 0 6px; line-height: 1.6; }
+      .back-btn {
+        border: 0;
+        background: transparent;
+        color: var(--link);
+        font-size: 1rem; font-weight: 700;
+        padding: 6px 0;
+        min-height: 2.4rem;
+      }
+      .big-btn {
+        display: block; width: 100%;
+        margin-top: 16px; border: 0; border-radius: 18px;
+        background: linear-gradient(135deg, #fb923c, var(--orange) 55%, var(--orange-dark));
+        color: #fff; font-size: 1.15rem; font-weight: 700;
+        padding: 15px; min-height: 3.6rem;
+        box-shadow: 0 12px 24px rgba(249,115,22,0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+        transition: transform 0.12s ease;
+      }
+      .big-btn:active { transform: scale(0.98); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="ad-slot" id="ad-top">
+        <span class="ad-label">বিজ্ঞাপন</span>
+        <script>
+          atOptions = {
+            'key' : 'e437ed787ac87ccc76a0badd4429d335',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bancadeltempoidea.org/22/e437ed787ac87ccc76a0badd4429d335"></script>
+      </div>
+
+      <!-- Home: video list -->
+      <section class="screen active" id="screen-home">
+        <div class="hero">
+          <div class="play-badge" aria-hidden="true">▶</div>
+          <h1>ভিডিও ঘর</h1>
+          <p>প্রতিদিন নতুন ভিডিও দেখুন!</p>
+          <div class="hero-stats">
+            <span>মোট <b id="stat-count">০</b> ভিডিও</span>
+            <span>সম্পূর্ণ <b>ফ্রি</b></span>
+          </div>
+        </div>
+        <div class="cats" id="cats"></div>
+        <div class="video-list" id="video-list"></div>
+        <div class="empty" id="empty" hidden>এখনো কোনো ভিডিও যোগ হয়নি।<br />শীঘ্রই নতুন ভিডিও আসছে!</div>
+      </section>
+
+      <!-- Pre-video ad screen -->
+      <section class="screen" id="screen-ad">
+        <div class="ad-screen-card">
+          <h2>ভিডিও শুরু হচ্ছে…</h2>
+          <p>বিজ্ঞাপনটি দেখুন, তারপর ভিডিও চালু করুন।</p>
+          <div class="countdown" id="ad-countdown">৫</div>
+          <div class="ad-slot" id="ad-pre" style="margin-top:12px;">
+            <span class="ad-label">বিজ্ঞাপন</span>
+            <div id="ad-pre-box"></div>
+          </div>
+          <button class="big-btn play-btn" id="btn-play" type="button" disabled>▶ ভিডিও চালু করুন</button>
+          <button class="back-btn" id="btn-ad-back" type="button">← ফিরে যান</button>
+        </div>
+      </section>
+
+      <!-- Player -->
+      <section class="screen" id="screen-player">
+        <button class="back-btn" id="btn-back" type="button">← সব ভিডিও</button>
+        <div class="player-wrap">
+          <video id="player" controls playsinline preload="metadata"></video>
+          <div id="yt-wrap" hidden style="position:relative;padding-top:56.25%;">
+            <iframe id="yt-player" style="position:absolute;inset:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          </div>
+        </div>
+        <h2 class="p-title" id="p-title"></h2>
+        <p class="p-sub" id="p-sub"></p>
+        <div class="ad-slot" id="ad-player">
+          <span class="ad-label">বিজ্ঞাপন</span>
+          <div id="ad-player-box"></div>
+        </div>
+        <button class="big-btn" id="btn-more" type="button">আরো ভিডিও দেখুন</button>
+      </section>
+    </div>
+
+    <script>
+      "use strict";
+      // Video catalogue is loaded from videos.json (updated by the bot
+      // whenever the owner uploads a new video).
+      var VIDEOS = [];
+
+      var tg = null, inTelegram = false;
+      try {
+        if (window.Telegram && Telegram.WebApp) {
+          tg = Telegram.WebApp;
+          inTelegram = !!tg.initData;
+          tg.ready();
+          try { tg.expand(); } catch (e) {}
+        }
+      } catch (e) {}
+
+      function $(id) { return document.getElementById(id); }
+      function bn(n) { return String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }); }
+
+      var SMARTLINK_URL = "https://auctionr.org/4/2df4ec5825c7c0c326e8f5a0ef5173b2";
+      var activeCat = "সব";
+      var endAdShownFor = -1;
+      var pendingVideo = -1;
+      var countdownTimer = null;
+
+      function loadPlayerAd() {
+        var box = $("ad-player-box");
+        box.innerHTML = "";
+        window.atOptions = {
+          'key': 'a8ed3ca0e5ec4c7a8f4399014d331e6c',
+          'format': 'iframe',
+          'height': 250,
+          'width': 300,
+          'params': {}
+        };
+        var s = document.createElement("script");
+        s.setAttribute("data-cfasync", "false");
+        s.src = "https://bancadeltempoidea.org/22/a8ed3ca0e5ec4c7a8f4399014d331e6c";
+        box.appendChild(s);
+      }
+
+      function openEndAd() {
+        setTimeout(function () {
+          try {
+            if (inTelegram && tg && typeof tg.openLink === "function") tg.openLink(SMARTLINK_URL);
+            else window.open(SMARTLINK_URL, "_blank");
+          } catch (e) {}
+        }, 900);
+      }
+
+      function showScreen(name) {
+        ["home", "ad", "player"].forEach(function (s) {
+          $("screen-" + s).classList.toggle("active", s === name);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function renderCats() {
+        var cats = ["সব"];
+        VIDEOS.forEach(function (v) { if (cats.indexOf(v.category) < 0) cats.push(v.category); });
+        var box = $("cats");
+        box.innerHTML = "";
+        cats.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "cat-chip" + (c === activeCat ? " active" : "");
+          b.textContent = c;
+          b.addEventListener("click", function () { activeCat = c; renderCats(); renderList(); });
+          box.appendChild(b);
+        });
+      }
+
+      function renderList() {
+        var list = $("video-list");
+        list.innerHTML = "";
+        var shown = 0;
+        VIDEOS.forEach(function (v, i) {
+          if (activeCat !== "সব" && v.category !== activeCat) return;
+          shown++;
+          var card = document.createElement("button");
+          card.type = "button";
+          card.className = "video-card";
+          var thumb = document.createElement("span");
+          thumb.className = "thumb";
+          if (v.thumb) {
+            var img = document.createElement("img");
+            img.src = v.thumb; img.alt = "";
+            thumb.appendChild(img);
+          } else {
+            thumb.textContent = "▶";
+          }
+          if (v.duration) {
+            var d = document.createElement("span");
+            d.className = "dur"; d.textContent = v.duration;
+            thumb.appendChild(d);
+          }
+          var meta = document.createElement("span");
+          meta.className = "v-meta";
+          var t = document.createElement("p"); t.className = "v-title"; t.textContent = v.title;
+          var s = document.createElement("p"); s.className = "v-sub"; s.textContent = v.category;
+          meta.appendChild(t); meta.appendChild(s);
+          card.appendChild(thumb); card.appendChild(meta);
+          card.addEventListener("click", function () { openAdScreen(i); });
+          list.appendChild(card);
+        });
+        $("empty").hidden = shown > 0;
+        $("stat-count").textContent = bn(VIDEOS.length);
+      }
+
+      function loadPreAd() {
+        var box = $("ad-pre-box");
+        box.innerHTML = "";
+        window.atOptions = {
+          'key': 'a8ed3ca0e5ec4c7a8f4399014d331e6c',
+          'format': 'iframe',
+          'height': 250,
+          'width': 300,
+          'params': {}
+        };
+        var s = document.createElement("script");
+        s.setAttribute("data-cfasync", "false");
+        s.src = "https://bancadeltempoidea.org/22/a8ed3ca0e5ec4c7a8f4399014d331e6c";
+        box.appendChild(s);
+      }
+
+      function openAdScreen(i) {
+        pendingVideo = i;
+        showScreen("ad");
+        loadPreAd();
+        var btn = $("btn-play");
+        var cd = $("ad-countdown");
+        var left = 5;
+        btn.disabled = true;
+        cd.textContent = bn(left);
+        cd.style.display = "inline-flex";
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(function () {
+          left--;
+          if (left <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            cd.style.display = "none";
+            btn.disabled = false;
+          } else {
+            cd.textContent = bn(left);
+          }
+        }, 1000);
+      }
+
+      function playVideo(i) {
+        var v = VIDEOS[i];
+        var player = $("player");
+        $("p-title").textContent = v.title;
+        $("p-sub").textContent = v.category;
+        showScreen("player");
+        loadPlayerAd();
+        if (v.type === "youtube" && v.youtube_id) {
+          player.hidden = true;
+          stopPlayer();
+          $("yt-wrap").hidden = false;
+          $("yt-player").src = "https://www.youtube-nocookie.com/embed/" + v.youtube_id + "?autoplay=1&rel=0";
+          // YouTube embeds do not report "ended" without the IFrame API;
+          // the end-ad opens when the viewer returns to the list instead.
+          return;
+        }
+        $("yt-wrap").hidden = true;
+        $("yt-player").src = "";
+        player.hidden = false;
+        player.src = v.src;
+        var p = player.play();
+        if (p && p.catch) p.catch(function () {});
+        player.onended = function () {
+          if (endAdShownFor !== i) { endAdShownFor = i; openEndAd(); }
+        };
+      }
+
+      function stopPlayer() {
+        var player = $("player");
+        try { player.pause(); player.removeAttribute("src"); player.load(); } catch (e) {}
+        var yt = $("yt-player");
+        if (yt) yt.src = "";
+        var yw = $("yt-wrap");
+        if (yw) yw.hidden = true;
+      }
+
+      $("btn-play").addEventListener("click", function () {
+        if (pendingVideo >= 0) playVideo(pendingVideo);
+      });
+      $("btn-ad-back").addEventListener("click", function () {
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        showScreen("home");
+      });
+      $("btn-back").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
+      $("btn-more").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
+
+      fetch("videos.json?v=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          VIDEOS = Array.isArray(data) ? data : [];
+          renderCats();
+          renderList();
+        })
+        .catch(function () { renderCats(); renderList(); });
+    </script>
+    <!-- Social Bar -->
+    <script data-cfasync="false" src="https://bancadeltempoidea.org/14/43b7d617b9be8be0cf71ac9216e494ec"></script>
+  </body>
+</html>
