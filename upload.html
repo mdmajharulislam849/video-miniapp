@@ -69,6 +69,10 @@
       form.append("file", file);
       form.append("upload_preset", UPLOAD_PRESET);
       form.append("folder", "videos");
+      form.append("tags", "videoghor");
+      form.append("context", "title=" + title.replace(/\|/g, " ") + "|category=" + category);
+      var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "video";
+      form.append("public_id", slug + "-" + Date.now());
 
       var xhr = new XMLHttpRequest();
       xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload");
@@ -80,20 +84,10 @@
         var data = null;
         try { data = JSON.parse(xhr.responseText); } catch (e) {}
         if (xhr.status >= 200 && xhr.status < 300 && data && data.secure_url) {
-          setMsg("✅ আপলোড সম্পন্ন! ভিডিও প্রকাশ হচ্ছে…", "ok");
-          var payload = {
-            type: "cloudinary_video",
-            title: title,
-            category: category,
-            src: data.secure_url,
-            public_id: data.public_id || "",
-            duration: data.duration || 0
-          };
-          if (tg && tg.sendData) {
-            tg.sendData(JSON.stringify(payload));
-          } else {
-            setMsg("✅ আপলোড সম্পন্ন! প্রকাশের জন্য বট থেকে এই পেজটি খুলুন।", "ok");
-          }
+          setMsg("✅ আপলোড সম্পন্ন! ভিডিওটি অ্যাপে প্রকাশ হয়ে গেছে। আরেকটি আপলোড করতে পারেন।", "ok");
+          $("title").value = "";
+          $("file").value = "";
+          $("bar-fill").style.width = "0%";
         } else {
           setMsg("❌ আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।", "err");
         }
