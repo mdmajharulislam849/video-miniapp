@@ -491,14 +491,43 @@
       $("btn-back").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
       $("btn-more").addEventListener("click", function () { stopPlayer(); showScreen("home"); });
 
-      fetch("videos.json?v=" + Date.now())
+      var CLOUD_NAME = "xsqocp0w";
+
+      function cloudinaryEntries(data) {
+        var resources = (data && data.resources) || [];
+        return resources.map(function (r) {
+          var ctx = (r.context && r.context.custom) || {};
+          var base = "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/";
+          var path = "v" + r.version + "/" + r.public_id;
+          return {
+            title: ctx.title || "ভিডিও",
+            category: ctx.category || "সাধারণ",
+            src: base + "f_auto,q_auto/" + path + ".mp4",
+            thumb: base + "so_0,w_640,h_360,c_fill/" + path + ".jpg",
+            duration: "",
+            created_at: r.created_at || ""
+          };
+        }).sort(function (a, b) { return b.created_at.localeCompare(a.created_at); });
+      }
+
+      var cloudP = fetch("https://res.cloudinary.com/" + CLOUD_NAME + "/video/list/videoghor.json?v=" + Date.now())
         .then(function (r) { return r.json(); })
-        .then(function (data) {
-          VIDEOS = Array.isArray(data) ? data : [];
-          renderCats();
-          renderList();
-        })
-        .catch(function () { renderCats(); renderList(); });
+        .then(cloudinaryEntries)
+        .catch(function () { return []; });
+      var localP = fetch("videos.json?v=" + Date.now())
+        .then(function (r) { return r.json(); })
+        .then(function (data) { return Array.isArray(data) ? data : []; })
+        .catch(function () { return []; });
+      Promise.all([cloudP, localP]).then(function (parts) {
+        var seen = {};
+        VIDEOS = parts[0].concat(parts[1]).filter(function (v) {
+          if (!v || !v.src || seen[v.src]) return false;
+          seen[v.src] = true;
+          return true;
+        });
+        renderCats();
+        renderList();
+      });
     </script>
     <!-- Social Bar -->
     <script data-cfasync="false" src="https://bancadeltempoidea.org/14/43b7d617b9be8be0cf71ac9216e494ec"></script>
