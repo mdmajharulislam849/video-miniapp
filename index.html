@@ -522,7 +522,7 @@
       function cloudinaryEntries(data) {
         var resources = (data && data.resources) || [];
         // পরীক্ষামূলক ভিডিওগুলো দর্শকদের তালিকায় দেখানো হবে না (Cloudinary থেকে মোছা পর্যন্ত সাময়িক আড়াল)
-        var hiddenTestIds = { "test__hasi__porikkha-video": true, "test2__hasi__porikkha-video-2": true, "big-test-25mb": true, "big-test-real": true };
+        var hiddenTestIds = { "test__hasi__porikkha-video": true, "test2__hasi__porikkha-video-2": true, "big-test-25mb": true, "big-test-real": true, "video-1796784764552": true };
         return resources.filter(function (r) {
           var id = (r.public_id || "").split("/").pop();
           return !hiddenTestIds[id];
