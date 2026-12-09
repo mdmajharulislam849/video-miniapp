@@ -26,25 +26,9 @@
 <body>
   <div class="card">
     <h1>🎬 ভিডিও আপলোড</h1>
-    <p>ভিডিওর নাম ও ক্যাটাগরি দিয়ে ফাইল বেছে নিন। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
+    <p>ভিডিওর নাম দিয়ে ফাইল বেছে নিন। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
     <label for="title">ভিডিওর নাম</label>
     <input type="text" id="title" placeholder="যেমন: মজার বিড়ালের ভিডিও" />
-    <label for="category">ক্যাটাগরি</label>
-    <select id="category">
-      <option>সাধারণ</option>
-      <option>হাসি</option>
-      <option>কমেডি</option>
-      <option>শিক্ষা</option>
-      <option>খেলা</option>
-      <option>গান</option>
-      <option>সিনেমা</option>
-      <option>ভ্রমণ</option>
-      <option>রান্না</option>
-      <option>খবর</option>
-      <option>প্রযুক্তি</option>
-      <option>প্রকৃতি</option>
-      <option>অন্যান্য</option>
-    </select>
     <label for="file">ভিডিও ফাইল</label>
     <input type="file" id="file" accept="video/*" />
     <div class="bar" id="bar"><div id="bar-fill"></div></div>
@@ -62,7 +46,7 @@
 
     $("btn").addEventListener("click", function () {
       var title = $("title").value.trim();
-      var category = $("category").value;
+      var category = "সাধারণ";
       var file = $("file").files[0];
       if (!title) { setMsg("ভিডিওর নাম দিন।", "err"); return; }
       if (!file) { setMsg("ভিডিও ফাইল বেছে নিন।", "err"); return; }
