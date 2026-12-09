@@ -98,7 +98,9 @@
           $("file").value = "";
           $("bar-fill").style.width = "0%";
         } else {
-          setMsg("❌ আপলোড ব্যর্থ হয়েছে। আবার চেষ্টা করুন।", "err");
+          var errText = "";
+          try { errText = (JSON.parse(xhr.responseText).error || {}).message || ""; } catch (e) {}
+          setMsg("❌ আপলোড ব্যর্থ হয়েছে। " + (errText ? "(" + errText + ")" : "আবার চেষ্টা করুন।"), "err");
         }
       };
       xhr.onerror = function () {
