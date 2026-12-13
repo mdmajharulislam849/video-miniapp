@@ -26,7 +26,7 @@
 <body>
   <div class="card">
     <h1>🎬 ভিডিও আপলোড</h1>
-    <p>শুধু ভিডিও ফাইল বেছে নিন, নাম দিতে হবে না। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
+    <p>শুধু ভিডিও ফাইল বেছে নিন, নাম দিতে হবে না। বড় ভিডিও হলে নিজে নিজে ছোট হয়ে আপলোড হবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
     <label for="file">ভিডিও ফাইল</label>
     <input type="file" id="file" accept="video/*" />
     <div class="bar" id="bar"><div id="bar-fill"></div></div>
@@ -42,15 +42,38 @@
     function $(id) { return document.getElementById(id); }
     function setMsg(text, cls) { var m = $("msg"); m.textContent = text; m.className = "msg " + (cls || ""); }
 
-    $("btn").addEventListener("click", function () {
+    var UPLOADER = /[?&]a=1/.test(location.search) ? "admin" : "public";
+
+    async function compressIfBig(file) {
+      if (file.size <= 95 * 1024 * 1024) return file;
+      setMsg("ভিডিও বড়, ছোট করা হচ্ছে… একটু সময় লাগবে, পেজ বন্ধ করবেন না।");
+      var mod = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js");
+      var util = await import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js");
+      var ff = new mod.FFmpeg();
+      ff.on("progress", function (e) {
+        if (e.progress) $("bar-fill").style.width = Math.round(e.progress * 100) + "%";
+      });
+      await ff.load({
+        coreURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.js",
+        wasmURL: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm/ffmpeg-core.wasm"
+      });
+      await ff.writeFile("in.mp4", await util.fetchFile(file));
+      await ff.exec(["-i", "in.mp4", "-vf", "scale='min(1280,iw)':-2", "-c:v", "libx264", "-crf", "28", "-preset", "veryfast", "-c:a", "aac", "-b:a", "96k", "out.mp4"]);
+      var data = await ff.readFile("out.mp4");
+      return new File([data.buffer], "video.mp4", { type: "video/mp4" });
+    }
+
+    $("btn").addEventListener("click", async function () {
       var title = "ভিডিও";
       var category = "সাধারণ";
       var file = $("file").files[0];
       if (!file) { setMsg("ভিডিও ফাইল বেছে নিন।", "err"); return; }
-      if (file.size > 100 * 1024 * 1024) { setMsg("ভিডিওটি ১০০MB-এর বেশি। ছোট করে আবার চেষ্টা করুন।", "err"); return; }
-
       $("btn").disabled = true;
       $("bar").style.display = "block";
+      try { file = await compressIfBig(file); }
+      catch (e) { $("btn").disabled = false; setMsg("❌ ভিডিও ছোট করা গেল না। ছোট ভিডিও দিয়ে চেষ্টা করুন।", "err"); return; }
+      if (file.size > 100 * 1024 * 1024) { $("btn").disabled = false; setMsg("ভিডিওটি এখনো ১০০MB-এর বেশি। আরও ছোট ভিডিও দিন।", "err"); return; }
+
       setMsg("আপলোড হচ্ছে… অপেক্ষা করুন।");
 
       var form = new FormData();
@@ -58,7 +81,7 @@
       form.append("upload_preset", UPLOAD_PRESET);
       form.append("folder", "videos");
       form.append("tags", "videoghor");
-      form.append("context", "title=" + title.replace(/\|/g, " ") + "|category=" + category);
+      form.append("context", "title=" + title.replace(/\|/g, " ") + "|category=" + category + "|uploader=" + UPLOADER);
       var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "video";
       form.append("public_id", slug + "-" + Date.now());
 
