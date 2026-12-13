@@ -96,6 +96,15 @@
         try { data = JSON.parse(xhr.responseText); } catch (e) {}
         if (xhr.status >= 200 && xhr.status < 300 && data && data.secure_url) {
           var vid = (data.public_id || "").split("/").pop();
+          fetch("https://ruzebbjbjwemxlbqjalj.supabase.co/rest/v1/video_catalogue", {
+            method: "POST",
+            headers: { apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk", Authorization: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk", "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+            body: JSON.stringify({
+              id: vid, title: title, category: category, uploader: UPLOADER,
+              src: "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/f_auto,q_auto/" + data.public_id + ".mp4",
+              thumb: "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/so_3,w_640,h_360,c_fill/" + data.public_id + ".jpg"
+            })
+          }).catch(function () {});
           var tgLink = "https://t.me/videoghorbd1bot?startapp=" + vid;
           var webLink = "https://videoghor.netlify.app/?v=" + vid;
           setMsg("✅ আপলোড সম্পন্ন! ভিডিও প্রকাশ হয়ে গেছে।", "ok");
