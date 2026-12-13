@@ -542,9 +542,15 @@
         }).sort(function (a, b) { return b.created_at.localeCompare(a.created_at); });
       }
 
-      var cloudP = fetch("https://res.cloudinary.com/" + CLOUD_NAME + "/video/list/videoghor.json?v=" + Date.now())
+      var SB_URL = "https://ruzebbjbjwemxlbqjalj.supabase.co";
+      var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk";
+      var cloudP = fetch(SB_URL + "/rest/v1/video_catalogue?select=*&order=created_at.desc", { headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY } })
         .then(function (r) { return r.json(); })
-        .then(cloudinaryEntries)
+        .then(function (rows) {
+          return (Array.isArray(rows) ? rows : []).map(function (r) {
+            return { id: r.id, title: r.title || "ভিডিও", category: r.category || "সাধারণ", src: r.src, thumb: r.thumb || "", duration: "", created_at: r.created_at || "" };
+          });
+        })
         .catch(function () { return []; });
       var localP = fetch("videos.json?v=" + Date.now())
         .then(function (r) { return r.json(); })
