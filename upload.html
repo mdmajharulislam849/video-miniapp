@@ -26,9 +26,7 @@
 <body>
   <div class="card">
     <h1>🎬 ভিডিও আপলোড</h1>
-    <p>ভিডিওর নাম দিয়ে ফাইল বেছে নিন। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
-    <label for="title">ভিডিওর নাম</label>
-    <input type="text" id="title" placeholder="যেমন: মজার বিড়ালের ভিডিও" />
+    <p>শুধু ভিডিও ফাইল বেছে নিন, নাম দিতে হবে না। সর্বোচ্চ ১০০MB পর্যন্ত ভিডিও আপলোড করা যাবে। আপলোড শেষ হলে ভিডিওটি অ্যাপে প্রকাশ হয়ে যাবে।</p>
     <label for="file">ভিডিও ফাইল</label>
     <input type="file" id="file" accept="video/*" />
     <div class="bar" id="bar"><div id="bar-fill"></div></div>
@@ -45,10 +43,9 @@
     function setMsg(text, cls) { var m = $("msg"); m.textContent = text; m.className = "msg " + (cls || ""); }
 
     $("btn").addEventListener("click", function () {
-      var title = $("title").value.trim();
+      var title = "ভিডিও";
       var category = "সাধারণ";
       var file = $("file").files[0];
-      if (!title) { setMsg("ভিডিওর নাম দিন।", "err"); return; }
       if (!file) { setMsg("ভিডিও ফাইল বেছে নিন।", "err"); return; }
       if (file.size > 100 * 1024 * 1024) { setMsg("ভিডিওটি ১০০MB-এর বেশি। ছোট করে আবার চেষ্টা করুন।", "err"); return; }
 
@@ -94,7 +91,6 @@
           }
           $("copy-tg").addEventListener("click", function () { copyText(tgLink, this); });
           $("copy-web").addEventListener("click", function () { copyText(webLink, this); });
-          $("title").value = "";
           $("file").value = "";
           $("bar-fill").style.width = "0%";
         } else {
