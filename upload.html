@@ -35,13 +35,12 @@
     <div id="share-box" style="display:none;margin-top:16px;background:#faf8ff;border:1px solid var(--line);border-radius:14px;padding:14px;word-break:break-all;line-height:1.7;"></div>
   </div>
   <script>
-    var CLOUD_NAME = "xsqocp0w";
-    var UPLOAD_PRESET = "videoghor";
     var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
     if (tg) { tg.ready(); tg.expand(); }
     function $(id) { return document.getElementById(id); }
     function setMsg(text, cls) { var m = $("msg"); m.textContent = text; m.className = "msg " + (cls || ""); }
 
+    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk";
     var UPLOADER = /[?&]a=1/.test(location.search) ? "admin" : "public";
 
     async function compressIfBig(file) {
@@ -76,17 +75,25 @@
 
       setMsg("আপলোড হচ্ছে… অপেক্ষা করুন।");
 
+      var auth = null;
+      try {
+        auth = await (await fetch("https://imagekit-auth.movieaddabd.workers.dev/")).json();
+      } catch (e) {}
+      if (!auth || !auth.signature) { $("btn").disabled = false; setMsg("❌ আপলোড শুরু করা গেল না। আবার চেষ্টা করুন।", "err"); return; }
+
+      var vid = "video-" + Date.now();
       var form = new FormData();
       form.append("file", file);
-      form.append("upload_preset", UPLOAD_PRESET);
-      form.append("folder", "videos");
-      form.append("tags", "videoghor");
-      form.append("context", "title=" + title.replace(/\|/g, " ") + "|category=" + category + "|uploader=" + UPLOADER);
-      var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "video";
-      form.append("public_id", slug + "-" + Date.now());
+      form.append("fileName", vid + ".mp4");
+      form.append("folder", "/videos");
+      form.append("publicKey", "public_/AZAfFaq1f6VLUN5NeUGke+QCEE=");
+      form.append("signature", auth.signature);
+      form.append("expire", auth.expire);
+      form.append("token", auth.token);
+      form.append("useUniqueFileName", "false");
 
       var xhr = new XMLHttpRequest();
-      xhr.open("POST", "https://api.cloudinary.com/v1_1/" + CLOUD_NAME + "/video/upload");
+      xhr.open("POST", "https://upload.imagekit.io/api/v1/files/upload");
       xhr.upload.onprogress = function (e) {
         if (e.lengthComputable) $("bar-fill").style.width = Math.round(e.loaded * 100 / e.total) + "%";
       };
@@ -94,15 +101,14 @@
         $("btn").disabled = false;
         var data = null;
         try { data = JSON.parse(xhr.responseText); } catch (e) {}
-        if (xhr.status >= 200 && xhr.status < 300 && data && data.secure_url) {
-          var vid = (data.public_id || "").split("/").pop();
+        if (xhr.status >= 200 && xhr.status < 300 && data && data.url) {
           fetch("https://ruzebbjbjwemxlbqjalj.supabase.co/rest/v1/video_catalogue", {
             method: "POST",
-            headers: { apikey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk", Authorization: "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1emViYmpiandlbXhsYnFqYWxqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDIyNDUsImV4cCI6MjExMjQ3ODI0NX0.NoPiS0SSTciStLJbhCsuooIKfvd54Al-kFcnj5hVNOk", "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
+            headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates" },
             body: JSON.stringify({
               id: vid, title: title, category: category, uploader: UPLOADER,
-              src: "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/f_auto,q_auto/" + data.public_id + ".mp4",
-              thumb: "https://res.cloudinary.com/" + CLOUD_NAME + "/video/upload/so_3,w_640,h_360,c_fill/" + data.public_id + ".jpg"
+              src: data.url,
+              thumb: data.url + "/ik-thumbnail.jpg"
             })
           }).catch(function () {});
           var tgLink = "https://t.me/videoghorbd1bot?startapp=" + vid;
@@ -127,7 +133,7 @@
           $("bar-fill").style.width = "0%";
         } else {
           var errText = "";
-          try { errText = (JSON.parse(xhr.responseText).error || {}).message || ""; } catch (e) {}
+          try { errText = (JSON.parse(xhr.responseText) || {}).message || ""; } catch (e) {}
           setMsg("❌ আপলোড ব্যর্থ হয়েছে। " + (errText ? "(" + errText + ")" : "আবার চেষ্টা করুন।"), "err");
         }
       };
